@@ -1,0 +1,116 @@
+# JLPT MASTER — JLPT N1~N5 실전 문제 풀이 & 스마트 오답노트
+
+> **JLPT N1~N5 어휘·한자(7,661문항), 전 급수 문법(5,016문항), 독해, 실전 모의고사를 브라우저에서 즉시 학습하고, Anki SM-2 망각곡선 복습 · 자동 오답노트 · 멀티 디바이스 클라우드 동기화까지 제공하는 Zero-Build PWA 웹 애플리케이션**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2ea44f?logo=githubpages&logoColor=white)](https://chanchan9741-hash.github.io/JLPT/)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla_ES6%2B-F7DF1E?logo=javascript&logoColor=111)
+![Firebase](https://img.shields.io/badge/Sync-Firebase_Firestore-FFCA28?logo=firebase&logoColor=111)
+![Node.js](https://img.shields.io/badge/Local_Sync-Node.js_Zero--Dep-339933?logo=nodedotjs&logoColor=white)
+
+**라이브 데모 바로가기:** https://chanchan9741-hash.github.io/JLPT/
+
+---
+
+## 1. 프로젝트 개요 및 설계 포인트
+
+- **Zero-Install · Zero-Build 실행:** 번들러나 별도 런타임 설치 없이 `index.html`을 열거나 GitHub Pages에 접속해 바로 학습할 수 있으며, PWA(`manifest.json`)를 지원합니다.
+- **오답 중심 장기 기억 설계:** 틀린 문제를 자동 수집해 Anki SM-2 분산 반복 스케줄에 즉시 편입시키고, 학습 기록을 로컬(`localStorage`)과 클라우드(`Firestore` / 로컬 Node 동기화 서버)에 안전하게 백업합니다.
+- **Firestore 1MiB 문서 한도 자동 청킹 처리:** `js/firebase-sync.js`에서 단일 문서 상한(`820KB`) 초과 시 `240,000자` 단위로 오버플로우 문서를 자동 분할 저장·병합하여 대량 학습 이력 유실 없이 동기화합니다.
+
+---
+
+## 2. 아키텍처
+
+```mermaid
+flowchart LR
+    UI["브라우저 PWA UI (quiz · grammar · reading · mock)"] --> Engine["학습 엔진 (app.js · SM-2 SRS · 오답노트)"]
+    Engine --> Data["내장 문제 데이터 (data/n1~n5 · grammar · reading)"]
+    Engine --> Local["LocalStorage (오프라인 즉시 보존)"]
+    Engine -->|"820KB 초과 시 자동 청킹"| Firebase["Firebase Auth + Cloud Firestore (js/firebase-sync.js)"]
+    Engine -->|"로컬 실행 모드"| NodeSync["Node.js Zero-Dep 서버 (server.js -> Markdown/JSON)"]
+```
+
+---
+
+## 3. 핵심 기능
+
+1. **실전 퀴즈 & 영역별 학습 (총 12,600+ 문항 데이터)**
+   - **어휘·한자(7,661문항):** N1 `2,020` · N2 `1,742` · N3 `1,621` · N4 `1,661` · N5 `617`
+   - **문법(`data/grammar.js`):** 전 급수 `5,016`문항 전용 풀이 엔진(`js/grammar.js`)
+   - **독해(`js/reading.js`) & 모의시험(`js/mock.js`):** 지문/문제 2단 레이아웃, 실전 타이머·OMR 채점
+   - 후리가나(루비) ON/OFF(`F` 키), 오디오 피드백, 3가지 풀이 모드(즉시 풀기 / 안키 빈도 반복 / 모의시험)
+2. **Anki SM-2 망각곡선 복습**
+   - `Again(1)` / `Hard(2)` / `Good(3)` / `Easy(4)` 4단계 난이도 평가 기반 분산 반복 스케줄링
+   - 플래시카드(`Space` 뒤집기) 모드 및 실전 4지선다 복습 모드 동시 지원
+3. **자동 오답노트 & 외부 오답 연동**
+   - 오답 발생 시 자동 등록 및 재정답 시 **정복 완료** 승급
+   - A4 PDF 인쇄 보고서, UTF-8 BOM CSV 엑셀 내보내기, **Nihonez 북마클릿** 1초 오답 가져오기 지원
+4. **멀티 디바이스 동기화**
+   - Google 로그인 기반 **Firebase Firestore** 실시간 클라우드 동기화
+   - Node.js 내장 모듈만으로 구동되는 **`server.js` 로컬 동기화 서버** 및 Google Apps Script(`구글드라이브_오답노트_자동동기화_GAS.js`) 연동 지원
+
+---
+
+## 4. 실행 방법
+
+### 방법 1) 웹에서 바로 사용하기 (GitHub Pages)
+- https://chanchan9741-hash.github.io/JLPT/ 접속
+
+### 방법 2) 오프라인 로컬 실행
+```bash
+git clone https://github.com/chanchan9741-hash/JLPT.git
+cd JLPT
+# 브라우저에서 index.html 직접 열기
+```
+
+### 방법 3) 로컬 실시간 동기화 서버 실행 (Node.js · 외부 패키지 설치 불필요)
+```bash
+node server.js
+# 또는 Windows: 동기화_학습기_실행.bat 실행
+```
+- 같은 Wi-Fi의 모바일 기기에서도 PC IP(`http://<PC_IP>:3000`)로 접속해 `jlpt_sync_data.json` / `오답노트_자동동기화.md` 동기화가 가능합니다.
+
+---
+
+## 5. 주요 키보드 단축키
+
+| 키 | 실전 퀴즈 | Anki 복습 |
+| :---: | :--- | :--- |
+| `1` ~ `4` | 보기 1~4 선택 | 난이도 평가 (`Again` / `Hard` / `Good` / `Easy`) |
+| `Space` / `Enter` | 다음 문제 이동 | 카드 뒤집기 (정답·해설 확인) |
+| `P` / `N` | 이전 / 다음 문제 | - |
+| `F` / `T` / `B` | 후리가나 / 한글 해석 / 북마크 토글 | 후리가나 / 한글 해석 / 북마크 토글 |
+
+---
+
+## 6. 디렉터리 구조
+
+```text
+JLPT/
+├── index.html                               # 메인 PWA 엔트리 페이지
+├── manifest.json                            # PWA 웹 앱 매니페스트
+├── server.js                                # Zero-Dep Node.js 로컬·파일 동기화 서버
+├── 구글드라이브_오답노트_자동동기화_GAS.js      # Google Apps Script 연동 스크립트
+├── 동기화_학습기_실행.bat                      # Windows 원클릭 실행 스크립트
+├── README_사용방법.md                        # 상세 사용자 매뉴얼
+├── css/
+│   ├── style.css                            # 메인 UI & 다크모드 스타일
+│   ├── grammar.css                          # 문법 학습 전용 스타일
+│   ├── reading.css                          # 독해 2단 레이아웃 스타일
+│   └── mock.css                             # 모의시험 & OMR 스타일
+├── js/
+│   ├── app.js                               # 퀴즈 엔진, SM-2, 오답노트 코어
+│   ├── firebase-sync.js                     # Google Auth + Firestore 청킹 동기화
+│   ├── grammar.js                           # 문법 풀이 엔진
+│   ├── reading.js                           # 독해 풀이 엔진
+│   └── mock.js                              # 모의시험 & OMR 채점 엔진
+└── data/
+    ├── n1.js ~ n5.js                        # N1~N5 어휘/한자 7,661문항 데이터
+    ├── grammar.js                           # 문법 5,016문항 데이터
+    ├── reading.js                           # 독해 지문 데이터
+    └── sync_init.js                         # 초기 동기화 데이터
+```
+
+- 자세한 기능 사용법은 [README_사용방법.md](README_사용방법.md)에서 확인할 수 있습니다.
