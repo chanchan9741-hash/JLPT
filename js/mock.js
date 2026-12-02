@@ -17,7 +17,8 @@
   let mState = {
     view: 'lobby', // 'lobby' | 'exam' | 'result'
     level: 'N2',   // 'N1' | 'N2' | 'N3' | 'N4' | 'N5'
-    mode: 'full',  // 'full' | 'mini' | 'custom'
+    mode: 'full',  // 'full' | 'mini' | 'custom' | 'hackers'
+    customModeLabel: '',
     customConfig: {
       includeVocab: true,
       includeGrammar: true,
@@ -86,6 +87,86 @@
     } catch (e) {
       console.warn('Failed to save mock history:', e);
     }
+  }
+
+  function mapVocabToMock(v, qNumber, level) {
+    const correctIdx = v.options.findIndex(o => o.isCorrect);
+    return {
+      mockQNum: qNumber,
+      section: 'vocab',
+      sectionName: '문자·어휘 (文字・語彙)',
+      typeName: v.typeName || '문맥 규정',
+      id: v.id,
+      level: v.level || level,
+      instruction: v.instruction || '빈칸에 들어갈 가장 알맞은 표현을 고르세요.',
+      instructionTrans: '',
+      passage: null,
+      qPlain: v.qPlain,
+      qRuby: v.qRuby || v.qPlain,
+      qTrans: v.qTrans || '',
+      options: v.options.map((opt, idx) => ({
+        marker: opt.marker || ['①', '②', '③', '④'][idx],
+        text: opt.copy || opt.copyNoRuby || opt.text,
+        textNoRuby: opt.copyNoRuby || removeRuby(opt.copy || opt.text),
+        trans: opt.trans || '',
+        isCorrect: !!opt.isCorrect,
+        note: (v.expl && v.expl.choices && v.expl.choices[idx]) ? v.expl.choices[idx].note : ''
+      })),
+      correctIndex: correctIdx >= 0 ? correctIdx : 0,
+      ansJa: v.ansJa || '',
+      ansKo: v.ansKo || '',
+      expl: v.expl || {},
+      rawItem: v
+    };
+  }
+
+  function mapGrammarToMock(g, qNumber, level) {
+    const correctIdx = g.options.findIndex(o => o.isCorrect);
+    return {
+      mockQNum: qNumber,
+      section: 'grammar',
+      sectionName: '문법 (文法)',
+      typeName: '문법 형식 판단',
+      id: g.id,
+      level: g.level || level,
+      instruction: g.instruction || '빈칸에 들어갈 가장 알맞은 문법 표현을 고르세요.',
+      instructionTrans: '',
+      passage: null,
+      qPlain: g.qPlain,
+      qRuby: g.qRuby || g.qPlain,
+      qTrans: g.qTrans || '',
+      options: g.options.map((opt, idx) => ({
+        marker: opt.marker || ['①', '②', '③', '④'][idx],
+        text: opt.copy || opt.copyNoRuby || opt.text,
+        textNoRuby: opt.copyNoRuby || removeRuby(opt.copy || opt.text),
+        trans: opt.trans || '',
+        isCorrect: !!opt.isCorrect,
+        note: opt.note || ((g.expl && g.expl.choices && g.expl.choices[idx]) ? g.expl.choices[idx].note : '')
+      })),
+      correctIndex: correctIdx >= 0 ? correctIdx : 0,
+      ansJa: g.ansJa || '',
+      ansKo: g.ansKo || '',
+      expl: g.expl || {},
+      rawItem: g
+    };
+  }
+
+  /**
+   * Build a 35-question Hackers N1 Mock Exam (Q1-25 vocab + Q26-35 grammar) in exact test order.
+   */
+  function generateHackersMockExam(examNum) {
+    const vPrefix = `HK-N1-E${examNum}-`;
+    const gPrefix = `HK-GM-N1-E${examNum}-`;
+    const vocabItems = ((window.JLPT_DATA && window.JLPT_DATA.N1) || []).filter(q => q.id && q.id.startsWith(vPrefix));
+    const grammarItems = (window.JLPT_GRAMMAR_DATA || []).filter(g => g.id && g.id.startsWith(gPrefix));
+    const unified = [];
+    let qNumber = 1;
+    vocabItems.forEach(v => unified.push(mapVocabToMock(v, qNumber++, 'N1')));
+    grammarItems.forEach(g => unified.push(mapGrammarToMock(g, qNumber++, 'N1')));
+    return {
+      questions: unified,
+      timeLimitMinutes: 35
+    };
   }
 
   // --- Mock Exam Question Generator ---
@@ -166,66 +247,12 @@
 
     // A. Add Vocab
     shuffledVocab.forEach(v => {
-      const correctIdx = v.options.findIndex(o => o.isCorrect);
-      unified.push({
-        mockQNum: qNumber++,
-        section: 'vocab',
-        sectionName: '문자·어휘 (文字・語彙)',
-        typeName: v.typeName || '문맥 규정',
-        id: v.id,
-        level: v.level || level,
-        instruction: v.instruction || '빈칸에 들어갈 가장 알맞은 표현을 고르세요.',
-        instructionTrans: '',
-        passage: null,
-        qPlain: v.qPlain,
-        qRuby: v.qRuby || v.qPlain,
-        qTrans: v.qTrans || '',
-        options: v.options.map((opt, idx) => ({
-          marker: opt.marker || ['①', '②', '③', '④'][idx],
-          text: opt.copy || opt.copyNoRuby || opt.text,
-          textNoRuby: opt.copyNoRuby || removeRuby(opt.copy || opt.text),
-          trans: opt.trans || '',
-          isCorrect: !!opt.isCorrect,
-          note: (v.expl && v.expl.choices && v.expl.choices[idx]) ? v.expl.choices[idx].note : ''
-        })),
-        correctIndex: correctIdx >= 0 ? correctIdx : 0,
-        ansJa: v.ansJa || '',
-        ansKo: v.ansKo || '',
-        expl: v.expl || {},
-        rawItem: v
-      });
+      unified.push(mapVocabToMock(v, qNumber++, level));
     });
 
     // B. Add Grammar
     shuffledGrammar.forEach(g => {
-      const correctIdx = g.options.findIndex(o => o.isCorrect);
-      unified.push({
-        mockQNum: qNumber++,
-        section: 'grammar',
-        sectionName: '문법 (文法)',
-        typeName: '문법 형식 판단',
-        id: g.id,
-        level: g.level || level,
-        instruction: g.instruction || '빈칸에 들어갈 가장 알맞은 문법 표현을 고르세요.',
-        instructionTrans: '',
-        passage: null,
-        qPlain: g.qPlain,
-        qRuby: g.qRuby || g.qPlain,
-        qTrans: g.qTrans || '',
-        options: g.options.map((opt, idx) => ({
-          marker: opt.marker || ['①', '②', '③', '④'][idx],
-          text: opt.copy || opt.copyNoRuby || opt.text,
-          textNoRuby: opt.copyNoRuby || removeRuby(opt.copy || opt.text),
-          trans: opt.trans || '',
-          isCorrect: !!opt.isCorrect,
-          note: opt.note || ((g.expl && g.expl.choices && g.expl.choices[idx]) ? g.expl.choices[idx].note : '')
-        })),
-        correctIndex: correctIdx >= 0 ? correctIdx : 0,
-        ansJa: g.ansJa || '',
-        ansKo: g.ansKo || '',
-        expl: g.expl || {},
-        rawItem: g
-      });
+      unified.push(mapGrammarToMock(g, qNumber++, level));
     });
 
     // C. Add Reading
@@ -483,6 +510,19 @@
               <span>모의고사 시작하기</span>
             </button>
           </div>
+
+          ${mState.level === 'N1' ? `
+            <div style="margin-top:1.5rem; padding-top:1.35rem; border-top:1px solid var(--border-subtle);">
+              <label class="mock-form-label" style="margin-bottom:0.65rem;">📘 해커스 JLPT N1 실전모의고사 바로 풀기 (언어지식 제1~4회 · 각 35문항)</label>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.75rem;">
+                ${[1, 2, 3, 4].map(n => `
+                  <button type="button" class="btn btn-secondary btn-start-hackers-mock" data-hackers-exam="${n}" style="justify-content:center; padding:0.75rem 1rem; font-weight:700; border-radius:12px;">
+                    📝 해커스 N1 제${n}회 (35문항)
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         <!-- History Card -->
@@ -591,16 +631,38 @@
     const btnStart = container.querySelector('#btn-start-mock-exam');
     if (btnStart) {
       btnStart.addEventListener('click', () => {
+        if (mState.mode === 'hackers') mState.mode = 'full';
+        mState.customModeLabel = '';
         startExam();
       });
     }
+
+    // Hackers Preset Exam Buttons
+    container.querySelectorAll('.btn-start-hackers-mock').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const examNum = parseInt(btn.dataset.hackersExam, 10);
+        startHackersExam(examNum);
+      });
+    });
   }
 
   // =========================================================================
   // 2. START & MANAGE EXAM
   // =========================================================================
+  function startHackersExam(examNum) {
+    mState.level = 'N1';
+    mState.mode = 'hackers';
+    mState.customModeLabel = `해커스 실전모의고사 제${examNum}회`;
+    const examPackage = generateHackersMockExam(examNum);
+    launchExamPackage(examPackage);
+  }
+
   function startExam() {
     const examPackage = generateMockExam(mState.level, mState.mode, mState.customConfig);
+    launchExamPackage(examPackage);
+  }
+
+  function launchExamPackage(examPackage) {
     if (!examPackage.questions || examPackage.questions.length === 0) {
       alert('해당 급수의 문제 데이터를 불러올 수 없습니다.');
       return;
@@ -683,7 +745,7 @@
           <div class="mock-exam-title-group">
             <span class="mock-exam-level-pill">${mState.level}</span>
             <span class="mock-exam-name">
-              ${mState.mode === 'full' ? '실전 정규 모의고사' : mState.mode === 'mini' ? '스피드 미니 모의고사' : '맞춤 모의고사'}
+              ${mState.mode === 'hackers' && mState.customModeLabel ? mState.customModeLabel : (mState.mode === 'full' ? '실전 정규 모의고사' : mState.mode === 'mini' ? '스피드 미니 모의고사' : '맞춤 모의고사')}
             </span>
           </div>
 
@@ -1111,7 +1173,7 @@
       date: Date.now(),
       level: mState.level,
       mode: mState.mode,
-      modeName: mState.mode === 'full' ? '정규 모의고사' : mState.mode === 'mini' ? '스피드 미니' : '맞춤 모의고사',
+      modeName: mState.mode === 'hackers' && mState.customModeLabel ? mState.customModeLabel : (mState.mode === 'full' ? '정규 모의고사' : mState.mode === 'mini' ? '스피드 미니' : '맞춤 모의고사'),
       score: correctCount,
       totalQuestions: qList.length,
       accuracyPercent: Math.round(overallRate * 100),

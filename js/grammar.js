@@ -215,6 +215,8 @@
       } else if (gState.filterType === 'gangdok5') {
         const isGangdok = GANGDOK5_PATTERNS.some(p => q.pattern.includes(p) || p.includes(q.pattern));
         if (!isGangdok) return false;
+      } else if (gState.filterType === 'hackers') {
+        if (!q.source || !q.source.includes('해커스')) return false;
       } else if (gState.filterType === 'wrong') {
         const ans = userAnswers[q.id];
         if (!ans || ans.isCorrect) return false;
@@ -364,6 +366,7 @@
 
     let newCount = 0;
     let gangdok5Count = 0;
+    let hackersCount = 0;
     let wrongCount = 0;
     let bookmarkedCount = 0;
 
@@ -374,6 +377,9 @@
 
       if (GANGDOK5_PATTERNS.some(p => q.pattern.includes(p) || p.includes(q.pattern))) {
         gangdok5Count++;
+      }
+      if (q.source && q.source.includes('해커스')) {
+        hackersCount++;
       }
       if (bookmarks.has(q.id)) {
         bookmarkedCount++;
@@ -388,6 +394,9 @@
 
     const elGangdok5 = document.getElementById('g-filter-cnt-gangdok5');
     if (elGangdok5) elGangdok5.textContent = gangdok5Count.toLocaleString();
+
+    const elHackers = document.getElementById('g-filter-cnt-hackers');
+    if (elHackers) elHackers.textContent = hackersCount.toLocaleString();
 
     const elWrong = document.getElementById('g-filter-cnt-wrong');
     if (elWrong) elWrong.textContent = wrongCount.toLocaleString();
@@ -405,6 +414,8 @@
         if (userAnswers[q.id]) matchesFilter = false;
       } else if (gState.filterType === 'gangdok5') {
         matchesFilter = GANGDOK5_PATTERNS.some(p => q.pattern.includes(p) || p.includes(q.pattern));
+      } else if (gState.filterType === 'hackers') {
+        matchesFilter = !!(q.source && q.source.includes('해커스'));
       } else if (gState.filterType === 'wrong') {
         const ans = userAnswers[q.id];
         matchesFilter = !!(ans && !ans.isCorrect);
@@ -604,6 +615,7 @@
         <div class="grammar-card-header">
           <div class="g-header-left">
             <span class="g-level-badge ${cur.level}">${cur.level} 문법</span>
+            ${cur.source ? `<span class="badge" style="background:rgba(59,130,246,0.12); color:#2563eb; font-size:0.74rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:999px;">📘 ${escapeHtml(cur.source)}</span>` : ''}
             ${gState.filterType === 'new' ? '<span class="badge" style="background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; font-size:0.75rem; font-weight:700; padding:0.2rem 0.6rem; border-radius:999px;">✨ 새로운 문제</span>' : ''}
             <span class="g-pattern-badge" id="btn-view-pattern" title="문법 항목: ${cur.pattern}">
               ${cur.pattern} (${cur.patternMeaning})

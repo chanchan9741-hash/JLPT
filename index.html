@@ -52,7 +52,7 @@
         <button class="nav-tab" data-tab="grammar" id="tab-grammar" role="tab" aria-selected="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="m9 9.5 2 2 4-4"/></svg>
           <span>문법 (文法)</span>
-          <span class="badge grammar-count-badge" id="header-grammar-count">5,016</span>
+          <span class="badge grammar-count-badge" id="header-grammar-count">5,056</span>
         </button>
         <button class="nav-tab" data-tab="reading" id="tab-reading" role="tab" aria-selected="false">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
@@ -137,7 +137,7 @@
             <div class="level-tabs" id="level-tabs-container">
               <button class="level-btn active" data-level="N1">
                 <span class="level-name">N1</span>
-                <span class="level-count" id="count-n1">2,020</span>
+                <span class="level-count" id="count-n1">2,120</span>
               </button>
               <button class="level-btn" data-level="N2">
                 <span class="level-name">N2</span>
@@ -347,11 +347,11 @@
               <div class="grammar-level-tabs">
                 <button class="g-level-btn active" data-level="ALL">
                   <span>전체</span>
-                  <span class="count-badge" id="g-count-all">5,016</span>
+                  <span class="count-badge" id="g-count-all">5,056</span>
                 </button>
                 <button class="g-level-btn" data-level="N1">
                   <span>N1</span>
-                  <span class="count-badge" id="g-count-n1">675</span>
+                  <span class="count-badge" id="g-count-n1">715</span>
                 </button>
                 <button class="g-level-btn" data-level="N2">
                   <span>N2</span>
@@ -388,12 +388,15 @@
             <div class="grammar-control-row">
               <!-- Quick Filter Chips -->
               <div class="grammar-filter-chips">
-                <button class="grammar-filter-chip active" data-filter="all">전체 문제 (<span id="g-filter-cnt-all">5,016</span>)</button>
+                <button class="grammar-filter-chip active" data-filter="all">전체 문제 (<span id="g-filter-cnt-all">5,056</span>)</button>
                 <button class="grammar-filter-chip chip-new" data-filter="new" title="아직 풀지 않은 새로운(미풀이) 문법 문제만 모아서 풀기">
-                  ✨ 새로운 문제만 풀기 (<span id="g-filter-cnt-new">5,016</span>)
+                  ✨ 새로운 문제만 풀기 (<span id="g-filter-cnt-new">5,056</span>)
                 </button>
                 <button class="grammar-filter-chip chip-special" data-filter="gangdok5" title="강독5 문법(91~173) 집중 대비">
                   ⭐ 강독5 핵심 문법 (<span id="g-filter-cnt-gangdok5">462</span>)
+                </button>
+                <button class="grammar-filter-chip chip-special" data-filter="hackers" title="해커스 JLPT N1 실전모의고사 1~4회 문법">
+                  📘 해커스 N1 모의고사 (<span id="g-filter-cnt-hackers">40</span>)
                 </button>
                 <button class="grammar-filter-chip" data-filter="wrong">❌ 오답만 풀기 (<span id="g-filter-cnt-wrong">0</span>)</button>
                 <button class="grammar-filter-chip" data-filter="bookmarked">⭐ 북마크 (<span id="g-filter-cnt-bookmarked">0</span>)</button>
@@ -1379,13 +1382,13 @@
   </div>
 
   <!-- Load Questions Data Bundles -->
-  <script src="data/n1.js?v=2.4"></script>
+  <script src="data/n1.js?v=5.6"></script>
   <script src="data/n2.js?v=2.4"></script>
   <script src="data/n3.js?v=2.4"></script>
   <script src="data/n4.js?v=2.4"></script>
   <script src="data/n5.js?v=2.4"></script>
   <script src="data/reading.js?v=5.3"></script>
-  <script src="data/grammar.js?v=3.9"></script>
+  <script src="data/grammar.js?v=5.6"></script>
 
   <!-- Firebase Credentials & Cloud Sync SDK -->
   <script>
@@ -1406,10 +1409,10 @@
 
   <!-- Main App Script -->
   <script src="data/sync_init.js?v=5.5"></script>
-  <script src="js/app.js?v=5.5"></script>
+  <script src="js/app.js?v=5.6"></script>
   <script src="js/reading.js?v=5.5"></script>
-  <script src="js/grammar.js?v=5.5"></script>
-  <script src="js/mock.js?v=5.5"></script>
+  <script src="js/grammar.js?v=5.6"></script>
+  <script src="js/mock.js?v=5.6"></script>
 
 
   <!-- Question Picker Modal (문제 선택 및 바로가기 창) -->
@@ -1418,7 +1421,7 @@
       <div class="modal-header">
         <div class="picker-header-title">
           <h3>📑 문제 바로가기 및 선택</h3>
-          <span class="picker-sub-badge" id="picker-level-badge">N1 전체 2,020문항</span>
+          <span class="picker-sub-badge" id="picker-level-badge">N1 전체 2,120문항</span>
         </div>
         <button class="modal-close-btn" id="btn-close-picker">&times;</button>
       </div>

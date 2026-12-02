@@ -965,12 +965,17 @@
     const rawQuestions = (window.JLPT_DATA && window.JLPT_DATA[level]) || [];
     
     // Filter by type (fallback to ALL if current type doesn't exist in this level)
-    if (state.type !== 'ALL' && !rawQuestions.some(q => q.typeName === state.type)) {
+    const hasHackers = rawQuestions.some(q => q.source && q.source.includes('해커스'));
+    if (state.type === 'HACKERS' && !hasHackers) {
+      state.type = 'ALL';
+    } else if (state.type !== 'ALL' && state.type !== 'HACKERS' && !rawQuestions.some(q => q.typeName === state.type)) {
       state.type = 'ALL';
     }
 
     if (state.type === 'ALL') {
       currentQuestions = [...rawQuestions];
+    } else if (state.type === 'HACKERS') {
+      currentQuestions = rawQuestions.filter(q => q.source && q.source.includes('해커스'));
     } else {
       currentQuestions = rawQuestions.filter(q => q.typeName === state.type);
     }
@@ -1030,11 +1035,16 @@
     const rawQuestions = (window.JLPT_DATA && window.JLPT_DATA[state.level]) || [];
     const typeCounts = { ALL: rawQuestions.length };
 
+    let hackersCount = 0;
     rawQuestions.forEach(q => {
       typeCounts[q.typeName] = (typeCounts[q.typeName] || 0) + 1;
+      if (q.source && q.source.includes('해커스')) hackersCount++;
     });
 
     let html = `<button class="type-chip ${state.type === 'ALL' ? 'active' : ''}" data-type="ALL">전체 (${typeCounts.ALL})</button>`;
+    if (hackersCount > 0) {
+      html += `<button class="type-chip ${state.type === 'HACKERS' ? 'active' : ''}" data-type="HACKERS">📘 해커스 모의고사 (${hackersCount})</button>`;
+    }
     
     for (const [tName, count] of Object.entries(typeCounts)) {
       if (tName === 'ALL') continue;
@@ -1103,7 +1113,7 @@
 
     // Header info
     badgeLevel.textContent = q.level;
-    badgeType.textContent = q.typeName;
+    badgeType.textContent = q.source ? `${q.typeName} · ${q.source}` : q.typeName;
     indicator.textContent = `# ${state.currentIndex + 1} / ${currentQuestions.length.toLocaleString()}`;
     qInstructEl.textContent = q.instruction || '문제를 잘 읽고 알맞은 것을 고르세요.';
 
